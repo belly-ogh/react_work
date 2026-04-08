@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JavaScript Assignment — All Parts</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f5f2eb;
+  --ink: #1a1a2e;
+  --ink2: #3d3d5c;
+  --ink3: #7a7a9a;
+  --surface: #ffffff;
+  --border: rgba(26,26,46,0.10);
+  --border2: rgba(26,26,46,0.18);
+  --p1: #e8f4fd;
+  --p2: #fef9e7;
+  --p3: #eafaf1;
+  --p4: #fdf2f8;
+  --p5: #fff3e0;
+  --a1: #2980b9;
+  --a2: #d4ac0d;
+  --a3: #1e8449;
+  --a4: #8e44ad;
+  --a5: #e67e22;
+  --font-display: 'Unbounded', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  min-height: 100vh;
+  padding: 0;
+}
+
+/* Noise texture overlay */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 999;
+}
+
+#root { max-width: 780px; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; }
+
+/* Top bar */
+.topbar { margin-bottom: 3rem; }
+.course-tag {
+  display: inline-block;
+  font-family: var(--font-mono); font-size: 10px; font-weight: 500;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--ink3); background: var(--surface);
+  border: 0.5px solid var(--border2); border-radius: 99px;
+  padding: 5px 14px; margin-bottom: 1rem;
+}
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 6vw, 40px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.page-title em { font-style: normal; color: var(--a1); }
+.page-sub { font-size: 12px; color: var(--ink3); margin-top: 0.6rem; }
+
+/* Nav pills */
+.nav {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 2rem;
+}
+.nav-btn {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  border: 0.5px solid var(--border2); background: var(--surface);
+  color: var(--ink2); border-radius: 99px; padding: 6px 16px;
+  cursor: pointer; transition: all 0.18s;
+}
+.nav-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+.nav-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* Section card */
+.section {
+  background: var(--surface);
+  border: 0.5px solid var(--border2);
+  border-radius: var(--radius);
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  animation: slideUp 0.35s ease both;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.section-head {
+  display: flex; align-items: center; gap: 14px;
+  padding: 1.1rem 1.4rem;
+  border-bottom: 0.5px solid var(--border);
+  cursor: pointer; user-select: none;
+}
+.part-badge {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 12px; font-weight: 900;
+  flex-shrink: 0;
+}
+.section-title { font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: -0.01em; flex: 1; }
+.section-sub { font-size: 10px; color: var(--ink3); margin-top: 1px; }
+.chevron { font-size: 12px; color: var(--ink3); transition: transform 0.2s; }
+.chevron.open { transform: rotate(180deg); }
+
+.section-body { padding: 1.4rem; display: none; }
+.section-body.open { display: block; }
+
+/* Inputs */
+input[type="text"], input[type="number"] {
+  font-family: var(--font-mono); font-size: 13px;
+  background: var(--bg); border: 0.5px solid var(--border2);
+  border-radius: var(--radius-sm); padding: 10px 14px;
+  color: var(--ink); outline: none; width: 100%;
+  transition: border-color 0.2s;
+}
+input:focus { border-color: var(--ink); }
+input::placeholder { color: var(--ink3); }
+
+/* Labels */
+label { font-size: 11px; font-weight: 500; color: var(--ink3); display: block; margin-bottom: 5px; letter-spacing: 0.05em; text-transform: uppercase; }
+
+.field { margin-bottom: 1rem; }
+
+/* Buttons */
+.btn {
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+  padding: 10px 20px; border-radius: var(--radius-sm);
+  border: 0.5px solid var(--ink); background: var(--ink); color: #fff;
+  cursor: pointer; transition: all 0.15s; letter-spacing: 0.04em;
+}
+.btn:hover { opacity: 0.85; }
+.btn:active { transform: scale(0.98); }
+.btn.outline { background: transparent; color: var(--ink); }
+.btn.outline:hover { background: var(--ink); color: #fff; }
+.btn.danger { border-color: #e74c3c; background: #e74c3c; }
+.btn.sm { padding: 7px 14px; font-size: 11px; }
+
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1rem; }
+
+/* Console output */
+.console-out {
+  background: var(--ink); color: #a8ff78;
+  border-radius: var(--radius-sm); padding: 1rem 1.2rem;
+  font-size: 12px; line-height: 1.7; margin-top: 1rem;
+  min-height: 54px; white-space: pre-wrap;
+  border: 0.5px solid rgba(168,255,120,0.2);
+}
+.console-out .prompt { color: #5eead4; }
+.console-out .empty { color: rgba(168,255,120,0.35); font-style: italic; }
+
+/* Result box */
+.result-box {
+  background: var(--bg); border: 0.5px solid var(--border2);
+  border-radius: var(--radius-sm); padding: 1rem 1.2rem;
+  font-size: 13px; margin-top: 1rem; line-height: 1.8;
+}
+.result-box strong { font-weight: 700; }
+
+/* DOM heading display */
+.dom-heading {
+  font-family: var(--font-display); font-size: 20px; font-weight: 900;
+  letter-spacing: -0.02em; padding: 1rem 0 0.75rem;
+  transition: all 0.3s; color: var(--a1);
+}
+.dom-heading.changed { color: var(--a3); }
+
+/* Event para */
+.event-para {
+  font-size: 13px; color: var(--ink3); margin-top: 1rem;
+  min-height: 22px; transition: all 0.3s;
+}
+.event-para.visible { color: var(--a4); font-weight: 500; }
+
+/* Calc grid */
+.calc-results {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-top: 1rem;
+}
+.calc-tile {
+  background: var(--bg); border: 0.5px solid var(--border2);
+  border-radius: var(--radius-sm); padding: 0.85rem 1rem;
+}
+.calc-op { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink3); margin-bottom: 4px; }
+.calc-val { font-family: var(--font-display); font-size: 22px; font-weight: 900; letter-spacing: -0.03em; }
+
+/* Todo */
+.todo-input-row { display: flex; gap: 8px; }
+.todo-input-row input { flex: 1; }
+.todo-list { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 8px; }
+.todo-item {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg); border: 0.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+  transition: all 0.2s; animation: itemIn 0.25s ease both;
+}
+@keyframes itemIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.todo-item.completed { opacity: 0.55; }
+.todo-text { flex: 1; font-size: 13px; }
+.todo-item.completed .todo-text { text-decoration: line-through; color: var(--ink3); }
+.todo-cb {
+  width: 18px; height: 18px; border-radius: 5px;
+  border: 1.5px solid var(--border2); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.18s; flex-shrink: 0; background: var(--surface);
+}
+.todo-cb.checked { background: var(--a3); border-color: var(--a3); }
+.todo-cb svg { width: 10px; height: 10px; stroke: white; stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.todo-del { background: none; border: none; cursor: pointer; color: var(--ink3); font-size: 16px; padding: 2px 4px; line-height: 1; transition: color 0.15s; }
+.todo-del:hover { color: #e74c3c; }
+.todo-count { font-size: 11px; color: var(--ink3); margin-top: 0.75rem; }
+
+/* Colors per part */
+.badge-1 { background: var(--p1); color: var(--a1); }
+.badge-2 { background: var(--p2); color: var(--a2); }
+.badge-3 { background: var(--p3); color: var(--a3); }
+.badge-4 { background: var(--p4); color: var(--a4); }
+.badge-5 { background: var(--p5); color: var(--a5); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } .calc-results { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+const { useState, useEffect } = React;
+const e = React.createElement;
+
+/* ── Part 1 ── */
+function Part1() {
+  const [name, setName] = useState('');
+  const [course, setCourse] = useState('');
+  const [year, setYear] = useState('');
+  const [msg, setMsg] = useState(null);
+
+  function run() {
+    if (!name || !course || !year) return;
+    const output = `Welcome ${name} to the ${course} course.`;
+    setMsg(output);
+  }
+
+  return e('div', null,
+    e('div', { className: 'grid-2' },
+      e('div', { className: 'field' },
+        e('label', null, 'Student name'),
+        e('input', { type: 'text', placeholder: 'e.g. Alice', value: name, onChange: ev => setName(ev.target.value) })
+      ),
+      e('div', { className: 'field' },
+        e('label', null, 'Course name'),
+        e('input', { type: 'text', placeholder: 'e.g. Frontend Development', value: course, onChange: ev => setCourse(ev.target.value) })
+      )
+    ),
+    e('div', { className: 'field' },
+      e('label', null, 'Year'),
+      e('input', { type: 'text', placeholder: 'e.g. 2024', value: year, onChange: ev => setYear(ev.target.value) })
+    ),
+    e('button', { className: 'btn', onClick: run }, 'Run → console.log()'),
+    e('div', { className: 'console-out' },
+      msg
+        ? e('span', null, e('span', { className: 'prompt' }, '> '), msg)
+        : e('span', { className: 'empty' }, '// output will appear here...')
+    )
+  );
+}
+
+/* ── Part 2 ── */
+function Part2() {
+  const [changed, setChanged] = useState(false);
+  const text = changed ? 'JavaScript is controlling this page!' : 'Welcome to my website';
+  return e('div', null,
+    e('div', { className: `dom-heading${changed ? ' changed' : ''}` }, text),
+    e('div', { className: 'btn-row' },
+      e('button', { className: 'btn', onClick: () => setChanged(true) }, 'Click me'),
+      e('button', { className: 'btn outline', onClick: () => setChanged(false) }, 'Reset')
+    ),
+    e('div', { className: 'result-box', style: { marginTop: '1rem', fontSize: '12px', color: 'var(--ink3)' } },
+      e('strong', null, 'React equivalent of document.getElementById():'),
+      e('br'),
+      'useState hook manages the heading text — re-renders on state change.'
+    )
+  );
+}
+
+/* ── Part 3 ── */
+function Part3() {
+  const [clicked, setClicked] = useState(false);
+  const [count, setCount] = useState(0);
+  function handle() { setClicked(true); setCount(c => c + 1); }
+  return e('div', null,
+    e('button', { className: 'btn', onClick: handle }, 'Click the button'),
+    e('p', { className: `event-para${clicked ? ' visible' : ''}` },
+      clicked ? `You clicked the button! (×${count})` : '// waiting for event...'
+    ),
+    e('div', { className: 'result-box', style: { fontSize: '12px', color: 'var(--ink3)' } },
+      e('strong', null, 'React equivalent of addEventListener():'),
+      e('br'),
+      'onClick={handler} — React attaches a synthetic event listener under the hood.'
+    )
+  );
+}
+
+/* ── Part 4 ── */
+function Part4() {
+  const [n1, setN1] = useState('');
+  const [n2, setN2] = useState('');
+  const [res, setRes] = useState(null);
+  function calc() {
+    const a = parseFloat(n1), b = parseFloat(n2);
+    if (isNaN(a) || isNaN(b)) return;
+    setRes({ add: a + b, sub: a - b, mul: a * b, div: b !== 0 ? parseFloat((a / b).toFixed(4)) : 'Error: ÷0' });
+  }
+  const ops = res ? [
+    { label: 'Addition', val: res.add, color: 'var(--a1)' },
+    { label: 'Subtraction', val: res.sub, color: 'var(--a4)' },
+    { label: 'Multiplication', val: res.mul, color: 'var(--a3)' },
+    { label: 'Division', val: res.div, color: 'var(--a5)' },
+  ] : [];
+  return e('div', null,
+    e('div', { className: 'grid-2' },
+      e('div', { className: 'field' },
+        e('label', null, 'Number 1'),
+        e('input', { type: 'number', placeholder: '10', value: n1, onChange: ev => setN1(ev.target.value) })
+      ),
+      e('div', { className: 'field' },
+        e('label', null, 'Number 2'),
+        e('input', { type: 'number', placeholder: '5', value: n2, onChange: ev => setN2(ev.target.value) })
+      )
+    ),
+    e('button', { className: 'btn', onClick: calc }, 'Calculate'),
+    res && e('div', { className: 'calc-results' },
+      ...ops.map(op => e('div', { className: 'calc-tile', key: op.label },
+        e('div', { className: 'calc-op' }, op.label),
+        e('div', { className: 'calc-val', style: { color: op.color } }, String(op.val))
+      ))
+    )
+  );
+}
+
+/* ── Part 5 ── */
+function Part5() {
+  const [input, setInput] = useState('');
+  const [tasks, setTasks] = useState([
+    { id: 1, text: 'Study JavaScript', done: false },
+    { id: 2, text: 'Finish assignment', done: false },
+  ]);
+  const [nextId, setNextId] = useState(3);
+
+  function add() {
+    const t = input.trim();
+    if (!t) return;
+    setTasks(prev => [...prev, { id: nextId, text: t, done: false }]);
+    setNextId(n => n + 1);
+    setInput('');
+  }
+  function remove(id) { setTasks(prev => prev.filter(t => t.id !== id)); }
+  function toggle(id) { setTasks(prev => prev.map(t => t.id === id ? { ...t, done: !t.done } : t)); }
+
+  const done = tasks.filter(t => t.done).length;
+
+  return e('div', null,
+    e('div', { className: 'todo-input-row' },
+      e('input', {
+        type: 'text', placeholder: 'Add a new task...',
+        value: input,
+        onChange: ev => setInput(ev.target.value),
+        onKeyDown: ev => ev.key === 'Enter' && add()
+      }),
+      e('button', { className: 'btn', onClick: add }, 'Add')
+    ),
+    tasks.length > 0 && e('div', { className: 'todo-list' },
+      ...tasks.map(t => e('div', { className: `todo-item${t.done ? ' completed' : ''}`, key: t.id },
+        e('div', { className: `todo-cb${t.done ? ' checked' : ''}`, onClick: () => toggle(t.id) },
+          t.done && e('svg', { viewBox: '0 0 10 10' }, e('polyline', { points: '1,5 4,8 9,2' }))
+        ),
+        e('span', { className: 'todo-text' }, t.text),
+        e('button', { className: 'todo-del', onClick: () => remove(t.id), title: 'Remove' }, '×')
+      ))
+    ),
+    tasks.length === 0 && e('p', { style: { fontSize: '12px', color: 'var(--ink3)', marginTop: '1rem' } }, '// no tasks yet — add one above'),
+    tasks.length > 0 && e('p', { className: 'todo-count' }, `${done} of ${tasks.length} completed`)
+  );
+}
+
+/* ── Section wrapper ── */
+function Section({ num, title, sub, badgeClass, color, children }) {
+  const [open, setOpen] = useState(num === 1);
+  return e('div', { className: 'section', style: { animationDelay: `${(num - 1) * 0.06}s` } },
+    e('div', { className: 'section-head', onClick: () => setOpen(o => !o) },
+      e('div', { className: `part-badge ${badgeClass}` }, `P${num}`),
+      e('div', null,
+        e('div', { className: 'section-title' }, title),
+        e('div', { className: 'section-sub' }, sub)
+      ),
+      e('span', { className: `chevron${open ? ' open' : ''}` }, '▾')
+    ),
+    e('div', { className: `section-body${open ? ' open' : ''}` }, children)
+  );
+}
+
+/* ── App ── */
+const PARTS = [
+  { num: 1, title: 'JavaScript Basics', sub: 'Variables & console.log', badge: 'badge-1', component: Part1 },
+  { num: 2, title: 'DOM Manipulation', sub: 'getElementById & state', badge: 'badge-2', component: Part2 },
+  { num: 3, title: 'Event Handling', sub: 'addEventListener pattern', badge: 'badge-3', component: Part3 },
+  { num: 4, title: 'Simple Calculator', sub: 'Arithmetic operations', badge: 'badge-4', component: Part4 },
+  { num: 5, title: 'To-Do List', sub: 'Mini project — CRUD', badge: 'badge-5', component: Part5 },
+];
+
+function App() {
+  const [filter, setFilter] = useState(0);
+
+  const visible = filter === 0 ? PARTS : PARTS.filter(p => p.num === filter);
+
+  return e('div', null,
+    e('div', { className: 'topbar' },
+      e('div', { className: 'course-tag' }, '// Frontend Development · React'),
+      e('h1', { className: 'page-title' }, 'JavaScript ', e('em', null, 'Assignment'), e('br'), 'All Parts'),
+      e('p', { className: 'page-sub' }, 'Click each section to expand · All 5 parts combined in one React app')
+    ),
+    e('div', { className: 'nav' },
+      e('button', { className: `nav-btn${filter === 0 ? ' active' : ''}`, onClick: () => setFilter(0) }, 'All parts'),
+      ...PARTS.map(p => e('button', {
+        key: p.num,
+        className: `nav-btn${filter === p.num ? ' active' : ''}`,
+        onClick: () => setFilter(p.num)
+      }, `Part ${p.num}`))
+    ),
+    ...visible.map(p => e(Section, {
+      key: p.num, num: p.num, title: p.title, sub: p.sub, badgeClass: p.badge
+    }, e(p.component)))
+  );
+}
+
+ReactDOM.render(e(App), document.getElementById('root'));
+</script>
+</body>
+</html>
